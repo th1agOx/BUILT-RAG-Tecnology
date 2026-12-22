@@ -14,13 +14,13 @@ module-name = "built"
 # Cada job do CI instala só o grupo dele. `uv sync` local instala o `dev`.
 [dependency-groups]
 lint = [
-    "import-linter>=2.15",
-    "mypy>=2.4.1",
-    "ruff>=0.17.1",
+    "import-linter>=2.18",
+    "mypy>=2.5.0",
+    "ruff>=0.17.8",
 ]
 test = [
-    "import-linter>=2.15",
-    "pytest>=9.1.1",
+    "import-linter>=2.18",
+    "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
 ]
 dev = [
