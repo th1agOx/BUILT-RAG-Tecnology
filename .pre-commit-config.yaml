@@ -1,4 +1,6 @@
-# Checagens automatizadas antes de cada commit
+# Higiene e formatação antes de cada commit, com correção automática.
+# A varredura de segredos roda no CI (.github/workflows/secrets.yml).
+# Instalar uma vez: uv run pre-commit install
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
@@ -10,13 +12,11 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
 
+  # Mantenha o rev igual à versão do ruff no uv.lock.
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.1
     hooks:
-      - id: ruff
+      - id: ruff-check
+        args: [--fix]
       - id: ruff-format
-
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.24.0
-    hooks:
-      - id: gitleaks
+        types_or: [python, pyi]

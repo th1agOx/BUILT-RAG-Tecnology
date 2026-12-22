@@ -1,11 +1,14 @@
-[[rules]]
-  id = "fake-api-key-example"
-  description = "Exemplo fictício de API key em documentação de testes de aceitação do CI"
-  regex = "sk-1234567890abcdef"
-  type = "allowlist"
+title = "BUILT: varredura de segredos"
 
-[[rules]]
-  id = "fake-secret-example"
-  description = "Exemplo fictício de segredo em relatório QA F0"
-  regex = "sk-fake-secret-example"
-  type = "allowlist"
+# Usa todas as regras padrão do gitleaks. Sem isto, só as regras escritas aqui valem.
+[extend]
+useDefault = true
+
+# Só estes valores fictícios, já usados em documentos antigos, são aceitos.
+# Precisa de um exemplo novo? Use um placeholder, como <API_KEY>, em vez de crescer esta lista.
+[[allowlists]]
+description = "Valores fictícios conhecidos"
+regexes = [
+    '''^sk-1234567890abcdef$''',
+    '''^sk-fake-secret-example$''',
+]

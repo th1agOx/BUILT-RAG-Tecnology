@@ -1,13 +1,40 @@
+# Uma vez por mês, agrupado. Major fica em PR separado, porque pode quebrar o código.
+# Uma dependência entra no primeiro grupo que combinar com ela.
 version: 2
 updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    groups:
+      ferramentas-dev:
+        patterns: ["ruff", "mypy", "import-linter", "pytest*", "pre-commit"]
+        update-types: ["minor", "patch"]
+      minor-e-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Grupo `standby` do pyproject.toml: nenhum código usa ainda.
+    # Quando uma biblioteca entrar em uso, tire a linha dela daqui.
+    ignore:
+      - dependency-name: "deepeval"
+      - dependency-name: "fastapi"
+      - dependency-name: "httpx"
+      - dependency-name: "hypothesis"
+      - dependency-name: "pydantic"
+      - dependency-name: "pydantic-settings"
+      - dependency-name: "pyyaml"
+      - dependency-name: "qdrant-client"
+      - dependency-name: "ranx"
+      - dependency-name: "testcontainers"
+      - dependency-name: "uvicorn"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-
-  - package-ecosystem: "pip"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    groups:
+      actions-minor-e-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

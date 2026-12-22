@@ -3,5 +3,29 @@ __pycache__/
 *.pyc
 *.pyo
 .venv/
+
+# Metadados e artefatos de empacotamento
+*.egg-info/
+/build/
+/dist/
+
+# Caches de ferramentas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.import_linter_cache/
+.deepeval/
+.vscode/
+
+# Relatórios de cobertura
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Configuração local
 .env
 
+# Doc
+docs/*
+tests/docs/*

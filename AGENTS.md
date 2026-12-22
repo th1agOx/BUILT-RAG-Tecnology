@@ -1,6 +1,8 @@
 # AGENTS.md: regras para agentes da BUILT
 
-Estas regras valem para o agent writer, para agentes autônomos e para robôs de automação que mexam em código, testes ou CI. Leia antes de qualquer tarefa.
+Estas regras valem para o agent writer (hoje, o Codex), para agentes autônomos e para robôs de automação que mexam em código, testes ou CI. Leia antes de qualquer tarefa.
+
+**Papéis:** o writer escreve código e abre pull request. O dono (Thiago) aprova. O revisor oficial do código é o Claude, a pedido do dono, que confere a fidelidade à sprint e à arquitetura. Nenhum agente aprova o próprio trabalho.
 
 **Antes de começar, leia:**
 
@@ -8,7 +10,12 @@ Estas regras valem para o agent writer, para agentes autônomos e para robôs de
 2. `docs/adr/0001-ddd.md`: por que DDD e Bounded Contexts.
 3. `docs/adr/0002-v1-scope.md`: o que entra na V1, o que fica para depois e as decisões de plataforma.
 4. `docs/adr/0003-v1-architecture.md`: a estrutura da V1 e as regras de arquitetura.
-5. O arquivo da sprint atual (por exemplo `docs/sprints/US-00.md`): as etapas e a prova de aceite.
+5. `docs/adr/0004-domain-map.md`: os domínios da Built e como conversam.
+6. `docs/conhecimentos/policy.md`: o que a `policy` decide, onde decide e o que ela nunca faz.
+7. O épico da sprint em `docs/backlog/` (por exemplo `EP-01-cadastros-base.md`): o contexto das histórias.
+8. O arquivo da sprint atual (por exemplo `docs/sprints/US-01.md`): as etapas e a prova de aceite. **É o único que autoriza código.**
+
+A Especificação Técnica de Produto (seções 0 a 4) explica a plataforma inteira. Use-a para entender, nunca para decidir sozinho o que construir.
 
 ## A. Escopo e etapas
 
@@ -80,12 +87,13 @@ Estas regras valem para o agent writer, para agentes autônomos e para robôs de
     - Não escreva teste por conta própria: nada de teste só para subir cobertura, nada de teste que apenas repete o que o código faz e nada de mock que torne a resposta óbvia.
     - Sentiu falta de um caso? Não escreva. Liste em "Casos sugeridos (não escritos)" no resumo, para o dono avaliar.
     - Etapa com código, mas sem casos de teste definidos: pare e peça os casos antes de continuar.
-    - Todo código novo tem tipos.
+    - Todo código novo tem tipos. O `mypy` é estrito em `policy` e `shared_kernel` e normal no resto.
+    - **Por enquanto, só testes de unidade**, mais os de arquitetura que já existem. Nada de integração nem de ponta a ponta até a plataforma ter uma suíte própria para isso, aberta por uma sprint. O processo de QA com casos F0 a F4 e branches de teste foi descontinuado.
     - Teste de segurança (acesso e vazamento) continua obrigatório, mas os casos também são definidos pelo dono.
 
 ## F. Dependências e entrega
 
-20. Não altere as pastas e arquivos protegidos sem pedido explícito no prompt: `policy/domain`, `tests/architecture`, `.github`, `docs`, este arquivo, `pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml` e, futuramente, `Dockerfile`, `docker-compose.yml` e `.dockerignore`. Se o prompt pedir, destaque no resumo.
+20. Não altere as pastas e arquivos protegidos sem pedido explícito no prompt: `policy/domain`, `tests/architecture`, `.github`, `docs`, este arquivo, `pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml`, `.gitleaks.toml` e, futuramente, `Dockerfile`, `docker-compose.yml` e `.dockerignore`. Se o prompt pedir, destaque no resumo.
 21. Só adicione dependência listada no prompt da etapa. Qualquer outra precisa de aprovação antes. As versões ficam travadas no `uv.lock`.
 22. Termine com um resumo simples, em português: o que foi feito, por quê, como verificar, suposições, riscos e casos de teste sugeridos (não escritos). Se algum check falhou, diga qual e por quê. Nunca esconda uma falha.
 
@@ -98,5 +106,19 @@ uv run mypy src
 uv run pytest
 uv run lint-imports
 ```
+
+O CI roda os mesmos checks nos jobs `quality` e `unit`, e a varredura de segredos no job `secrets`. Como ele funciona: `docs/conhecimentos/ci.md`.
+
+Exemplo de segredo em documento: use um placeholder, como `<API_KEY>`. Nunca um valor com formato de chave.
+
+## G. Escopo do writer e revisão
+
+23. **O backlog é contexto, não autorização.** Implemente só as histórias, etapas e critérios listados no arquivo da sprint atual. Uma história que está em `docs/backlog/` ou na especificação, mas não na sprint, não é escrita: liste em "Casos sugeridos (não escritos)".
+24. **A árvore é fechada.** Nenhuma pasta nova em `src/built/`, nenhum contexto novo e nenhum pacote novo sem um ADR aprovado e uma sprint que peça. Contextos previstos para depois (`identity`, a esteira, o servidor MCP) só nascem quando o ADR deles existir.
+25. **Toda decisão de acesso passa pela `policy`.** Acesso a documento, permissão de ação, aprovação e limite são perguntados a `built.policy.application`. Nenhum outro módulo decide por conta própria, e a `policy` nunca faz I/O (veja `docs/conhecimentos/policy.md`). Quem pergunta registra a decisão quando a trilha existir.
+26. **Git.** Uma branch por etapa, a partir da `main` atualizada. Nunca faça push na `main`, merge, rebase de branch alheia, force-push nem alteração de tags. Um pull request por etapa. Vale para agentes; o dono pode commitar documentação direto na `main`.
+27. **Descrição do pull request.** Três itens: a sprint e a etapa; a prova de aceite em checklist; a saída real dos checks. Alterou arquivo protegido (regra 20) ou ficou com dúvida? Diga em uma linha.
+28. **Código e prompts de terceiros.** Não copie código, prompts ou personas de outros repositórios (inclusive o agency-agents) sem pedido explícito na sprint. Quando houver, registre a origem, o commit e a licença.
+29. **Um pull request é reprovado quando:** sai do escopo da sprint; quebra a árvore ou as regras R1 a R7; decide acesso fora da `policy`; cria teste não pedido ou enfraquece um check; adiciona dependência não listada; usa dado real ou segredo; ou esconde uma falha.
 
 Em caso de dúvida, pare e pergunte.

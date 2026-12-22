@@ -4,23 +4,42 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = []
 
+[build-system]
+requires = ["uv_build>=0.11.0,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "built"
+
+# Cada job do CI instala só o grupo dele. `uv sync` local instala o `dev`.
 [dependency-groups]
+lint = [
+    "import-linter>=2.15",
+    "mypy>=2.4.1",
+    "ruff>=0.17.1",
+]
+test = [
+    "import-linter>=2.15",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+]
 dev = [
+    { include-group = "lint" },
+    { include-group = "test" },
+    "pre-commit>=4.7.0",
+]
+# Em espera: nenhum código usa ainda. Quando uma sprint precisar de uma delas,
+# mova para `dependencies` (ou para o grupo certo). Para instalar: `uv sync --all-groups`.
+standby = [
     "deepeval>=4.3.2",
     "fastapi>=0.162.0",
     "httpx>=0.28.1",
     "hypothesis>=6.170.14",
-    "import-linter>=2.15",
-    "mypy>=2.4.1",
-    "pre-commit>=4.7.0",
     "pydantic>=2.14.2",
     "pydantic-settings>=2.16.2",
-    "pytest>=9.1.1",
-    "pytest-cov>=7.1.0",
     "pyyaml>=6.0.3",
     "qdrant-client>=1.20.0",
     "ranx>=0.3.21",
-    "ruff>=0.17.1",
     "testcontainers>=4.15.0",
     "uvicorn>=0.54.0",
 ]
@@ -28,6 +47,8 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Documentação não é código: trechos em Markdown não passam pelo ruff.
+extend-exclude = ["*.md", "*.MD"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "N", "S", "C4", "PT", "RUF", "T20"]
@@ -35,8 +56,25 @@ select = ["E", "F", "I", "B", "UP", "SIM", "N", "S", "C4", "PT", "RUF", "T20"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101"]
 
+# Tipagem: normal no projeto, estrita onde mora a segurança (policy e shared_kernel).
 [tool.mypy]
-strict = true
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = ["built.policy.*", "built.shared_kernel.*"]
+disallow_any_generics = true
+disallow_incomplete_defs = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+disallow_untyped_defs = true
+extra_checks = true
+implicit_reexport = false
+strict_equality = true
+warn_return_any = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

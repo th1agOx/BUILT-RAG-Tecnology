@@ -59,31 +59,41 @@ def injetar_import(arquivo: Path, linha: str) -> None:
     arquivo.write_text(conteudo + linha + "\n", encoding="utf-8")
 
 
-def extrair_imports_modulo(conteudo: str) -> list[str]:
-    """Extrai nomes de módulos de nível superior a partir do fonte Python."""
+def pacote_do_arquivo(arquivo: Path) -> list[str]:
+    """Devolve o pacote do arquivo, a partir de `built` (ex.: built.policy.domain)."""
+    partes = list(arquivo.parent.parts)
+    inicio = len(partes) - 1 - partes[::-1].index("built")
+    return partes[inicio:]
+
+
+def extrair_imports(arquivo: Path) -> list[str]:
+    """Extrai o nome completo de cada import (ex.: built.policy.published.Profile)."""
     imports: list[str] = []
-    try:
-        tree = ast.parse(conteudo)
-    except SyntaxError:
-        return imports
-    for node in ast.walk(tree):
+    for node in ast.walk(ast.parse(arquivo.read_text(encoding="utf-8"))):
         if isinstance(node, ast.Import):
-            for alias in node.names:
-                imports.append(alias.name.split(".")[0])
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            imports.append(node.module.split(".")[0])
+            imports.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            base = [node.module] if node.module else []
+            if node.level:  # import relativo: `from .x import y`
+                pacote = pacote_do_arquivo(arquivo)
+                base = pacote[: len(pacote) - node.level + 1] + base
+            imports.extend(".".join([*base, alias.name]) for alias in node.names)
     return imports
+
+
+def esta_permitido(nome: str, permitidos: set[str]) -> bool:
+    """O import é um módulo permitido, ou algo de dentro dele?"""
+    return any(nome == p or nome.startswith(f"{p}.") for p in permitidos)
 
 
 def verificar_lista_permitida(diretorio_src: Path, permitidos: set[str]) -> list[str]:
     """Retorna lista de imports fora da lista permitida em todos os .py do diretório."""
-    falhas: list[str] = []
-    for arquivo in sorted(diretorio_src.rglob("*.py")):
-        conteudo = arquivo.read_text(encoding="utf-8")
-        for imp in extrair_imports_modulo(conteudo):
-            if imp not in permitidos:
-                falhas.append(f"{arquivo}: {imp}")
-    return falhas
+    return [
+        f"{arquivo}: {nome}"
+        for arquivo in sorted(diretorio_src.rglob("*.py"))
+        for nome in extrair_imports(arquivo)
+        if not esta_permitido(nome, permitidos)
+    ]
 
 
 def executar_importlinter(diretorio_projeto: Path, monkeypatch: pytest.MonkeyPatch) -> int:
@@ -191,7 +201,7 @@ def test_gate_rag_nao_pode_importar_httpx(
 
 
 # ---------------------------------------------------------------------------
-# Casos 9-14: injeção com resultado esperado de PASSA
+# Casos 9-15: injeção com resultado esperado de PASSA
 # ---------------------------------------------------------------------------
 
 
@@ -206,6 +216,19 @@ def test_dominio_policy_pode_importar_json(
         projeto / "src" / "built" / "policy" / "domain", R2_PERMITIDOS
     )
     assert not falhas, f"R2 esperava passa: policy.domain pode importar json. Falhas: {falhas}"
+
+
+def test_dominio_policy_pode_importar_shared_kernel(
+    tmp_path: Path,
+) -> None:
+    """O domínio do policy pode importar um tipo do shared_kernel? (R2)"""
+    projeto = copiar_esqueleto(tmp_path)
+    alvo = projeto / "src" / "built" / "policy" / "domain" / "__init__.py"
+    injetar_import(alvo, "from built.shared_kernel import ClientId")
+    falhas = verificar_lista_permitida(
+        projeto / "src" / "built" / "policy" / "domain", R2_PERMITIDOS
+    )
+    assert not falhas, f"R2 esperava passa: policy.domain pode usar shared_kernel. {falhas}"
 
 
 def test_pipeline_rag_pode_importar_policy_published(

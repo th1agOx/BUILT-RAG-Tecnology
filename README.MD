@@ -6,33 +6,23 @@
 Serviço de entrega sob demanda com precificação personalizada, usando assistentes de IA para automatizar o atendimento. Os assistentes respondem a partir de uma base de conhecimento (vault no Obsidian) usando RAG.
 
 ## Instalação
-`bash
-`ash
+
+```bash
 uv sync
-`
+uv run pre-commit install
+```
 
 ## Checks de qualidade
-Rodar os seguintes comandos:
-- uv run ruff check .
-- uv run ruff format --check .
-- uv run mypy src
-- uv run pytest
-- uv run lint-imports
 
-## Como o CI funciona
-O CI roda em cada `push` e `pull_request` nos branches `main` e `dev`, com dois jobs:
-
-- **quality**: executa os cinco checks do `AGENTS.md` (`ruff check`, `ruff format --check`, `mypy src`, `pytest`, `lint-imports`) em máquina limpa (`ubuntu-24.04`), usando `uv sync --locked` e a versão do Python definida em `.python-version`.
-- **secrets**: varre o histórico do repositório com `gitleaks`, buscando segredos ou chaves expostos.
-
-Para rodar os mesmos checks localmente, use:
-```
+```bash
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy src
 uv run pytest
 uv run lint-imports
 ```
+
+O CI roda os mesmos checks em pull requests e pushes para `main` e `dev`. Detalhes em [docs/conhecimentos/ci.md](docs/conhecimentos/ci.md).
 
 ## Documentação
 - [docs/glossary.md](docs/glossary.md)
