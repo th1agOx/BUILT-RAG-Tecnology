@@ -1,5 +1,7 @@
 # Relatório de defeito detectado pelo CI: F0, suíte de testes vazia
 
+> **LEGADO, descontinuado em 22/12/2026.** Registro de QA feito no contexto da T2M. O defeito descrito não existe mais: a suíte de arquitetura foi criada e o CI passa. O diretório `docs/relatorio_QA/` não recebe relatórios novos.
+
 Registro no formato de QA. Serve de evidência para a reunião de 2026-11-10 e de exemplo de estudo.
 
 ## 1. Identificação

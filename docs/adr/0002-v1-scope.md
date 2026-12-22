@@ -98,7 +98,7 @@ Os limites numéricos de cada sinal serão definidos pelo dono quando houver dad
 - As 4 perguntas de qualificação, a pontuação e o destino do encaminhamento (CRM ou WhatsApp).
 - Valores do limite de consumo por perfil e limites numéricos dos gatilhos da V2.
 - Estratégia de coleções no Qdrant.
-- Mecanismo de autenticação (em espera, seção 7).
+- Mecanismo de autenticação (em espera, seção 7). A direção está proposta no ADR-0004, seção 9.
 - Busca híbrida e re-ranker: decisão de adotar já tomada. A recomendação é medir antes com busca só densa, para ter uma linha de base, e usar um modelo multilíngue (a base é em português).
 
 ## Consequências

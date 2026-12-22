@@ -1,5 +1,11 @@
 # Testes de Aceitação do CI — Portões de Qualidade e Segredos
 
+> **LEGADO, descontinuado em 22/12/2026. Não siga este roteiro.**
+>
+> **Por quê:** ele nasceu para demonstrar, no contexto de QA da T2M, que cada portão do CI barrava um erro injetado em uma branch de teste. Esse objetivo saiu do escopo da Built. O CI também mudou: os jobs, os gatilhos e a varredura de segredos descritos abaixo não são mais estes.
+>
+> **O que vale agora:** `docs/conhecimentos/ci.md` e a regra 19 do `AGENTS.md`. O arquivo fica só como histórico.
+
 Este documento registra a verificação de que os jobs do CI (`quality` e `secrets`) barram violações conforme esperado, com base nos portões configurados em `.github/workflows/ci.yml` e nas regras de arquitetura R1–R6 (ADR-0003).
 
 ## Objetivo
@@ -63,7 +69,7 @@ Um caso de teste é considerado satisfeito quando:
 
 ### F2 — Segredo falso
 1. Crie uma branch de teste.
-2. Adicione um segredo óbvio e fictício (ex: `API_KEY = "sk-1234567890abcdef"` falso) em qualquer arquivo.
+2. Adicione um segredo óbvio e fictício (ex: `API_KEY = "<API_KEY_FICTICIA>"`) em qualquer arquivo.
 3. Abra um PR.
 4. Confirme que o job `secrets` fica vermelho.
 5. Não mescle a branch.
